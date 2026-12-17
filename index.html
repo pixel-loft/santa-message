@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b12" />
+  <meta name="description" content="Тебе пришло секретное новогоднее послание от Тайного Санты." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Тайный Санта — Входящее сообщение" />
+  <meta property="og:description" content="Тебе пришло секретное новогоднее послание. Открой, чтобы узнать, что внутри!" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b12'/%3E%3Crect x='14' y='26' width='36' height='26' rx='5' fill='%23e11d48'/%3E%3Crect x='12' y='21' width='40' height='9' rx='3' fill='%23f5b942'/%3E%3Crect x='29' y='21' width='6' height='31' fill='%23fde68a'/%3E%3Cpath d='M32 21c-5-7-13-6-13-1 0 4 6 5 13 1zm0 0c5-7 13-6 13-1 0 4-6 5-13 1z' fill='%23fde68a'/%3E%3C/svg%3E" />
+  <title>Тайный Санта — Входящее сообщение</title>
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --bg-deep: #07070c;
+      --surface: rgba(20, 19, 30, 0.88);
+      --surface-soft: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #f6f5f9;
+      --muted: #a8a6bc;
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.16);
+      --crimson: #e11d48;
+      --magenta: #ec4899;
+      --violet: #7c3aed;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #171324 0%, var(--bg) 55%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Сценическое неоново-золотое и малиновое свечение */
+    .stage-lights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .light {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.24;
+    }
+
+    .light-gold {
+      width: 300px;
+      height: 300px;
+      top: -90px;
+      right: -70px;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+    }
+
+    .light-crimson {
+      width: 320px;
+      height: 320px;
+      bottom: -100px;
+      left: -80px;
+      background: radial-gradient(circle, var(--crimson) 0%, transparent 70%);
+    }
+
+    .light-violet {
+      width: 240px;
+      height: 240px;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, var(--violet) 0%, transparent 72%);
+      opacity: 0.14;
+    }
+
+    /* Фоновый Canvas для мягких золотых искр/снежинок */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Передний Canvas для праздничного конфетти */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Основной мобильный контейнер */
+    .wrap {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(22px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 430px;
+      position: relative;
+    }
+
+    /* Плавные переходы между экранами */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Карточка */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 55px -16px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    /* Бейджи */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 185, 66, 0.34);
+      margin-bottom: 16px;
+    }
+
+    .badge-pink {
+      color: #fbcfe8;
+      background: rgba(236, 72, 153, 0.14);
+      border-color: rgba(236, 72, 153, 0.35);
+    }
+
+    .badge-emerald {
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-age {
+      margin: 0;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: #e9d5ff;
+      background: rgba(124, 58, 237, 0.22);
+      border-color: rgba(167, 139, 250, 0.42);
+    }
+
+    h1, h2 {
+      margin: 0 0 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      color: #ffffff;
+      text-wrap: balance;
+    }
+
+    h1 { font-size: 25px; }
+    h2 { font-size: 21px; }
+
+    .lead {
+      margin: 0 0 26px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* Конверт на стартовом экране */
+    .envelope-wrap {
+      position: relative;
+      width: 96px;
+      height: 70px;
+      margin: 0 auto 20px;
+      perspective: 500px;
+    }
+
+    .envelope-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 185, 66, 0.34) 0%, rgba(225, 29, 72, 0.18) 50%, transparent 72%);
+      filter: blur(10px);
+      opacity: 0.7;
+      transition: transform 0.36s ease, opacity 0.36s ease;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #2b1d39 0%, #171525 100%);
+      border: 1px solid rgba(245, 185, 66, 0.42);
+      box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .envelope-card {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 12px;
+      height: 46px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fde68a 0%, #f5b942 100%);
+      opacity: 0.22;
+      transform: translateY(10px);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 42px;
+      background: linear-gradient(180deg, rgba(245, 185, 66, 0.28) 0%, rgba(225, 29, 72, 0.18) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 88%);
+      border-top: 1px solid rgba(253, 230, 138, 0.45);
+      transform-origin: top center;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .envelope-seal {
+      position: absolute;
+      left: 50%;
+      top: 34px;
+      width: 24px;
+      height: 24px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde68a 0%, #f5b942 60%, #d97706 100%);
+      box-shadow: 0 4px 12px rgba(245, 185, 66, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #24130a;
+      z-index: 3;
+      transition: transform 0.3s ease, opacity 0.28s ease;
+    }
+
+    .envelope-wrap.is-opening .envelope-glow {
+      transform: scale(1.45);
+      opacity: 1;
+    }
+
+    .envelope-wrap.is-opening .envelope-flap {
+      transform: rotateX(165deg);
+    }
+
+    .envelope-wrap.is-opening .envelope-seal {
+      transform: translate(-50%, -50%) scale(1.25);
+      opacity: 0;
+    }
+
+    .envelope-wrap.is-opening .envelope-card {
+      transform: translateY(-14px);
+      opacity: 0.95;
+    }
+
+    /* Кнопки */
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px;
+      border-radius: 15px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d97706 0%, #e11d48 55%, #9333ea 100%);
+      box-shadow: 0 12px 30px -8px rgba(225, 29, 72, 0.55);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-telegram {
+      background: linear-gradient(135deg, #2aabee 0%, #229ed9 55%, #1d7fb8 100%);
+      box-shadow: 0 12px 30px -8px rgba(34, 158, 217, 0.55);
+    }
+
+    .btn-telegram:hover {
+      filter: brightness(1.08);
+    }
+
+    .tg-hint {
+      margin: 10px 4px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-compact {
+      min-height: 46px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      border-radius: 14px;
+    }
+
+    /* Шапка викторины */
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 33.33%;
+      background: linear-gradient(90deg, var(--gold), var(--magenta), var(--violet));
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    /* Рамка фото артиста */
+    .photo-wrap {
+      display: none;
+      margin-bottom: 18px;
+      justify-content: center;
+    }
+
+    .photo-wrap.show {
+      display: flex;
+    }
+
+    .photo-frame {
+      width: 160px;
+      height: 160px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 185, 66, 0.42);
+      background: linear-gradient(145deg, rgba(245, 185, 66, 0.12), rgba(225, 29, 72, 0.14), rgba(124, 58, 237, 0.16));
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.7), 0 0 24px -8px rgba(245, 185, 66, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .photo-fallback {
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fde68a;
+    }
+
+    .photo-fallback span {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #f3e8ff;
+    }
+
+    /* Варианты ответов */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-strong);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.8);
+      color: #ffffff;
+    }
+
+    .opt-btn.correct-hint {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(251, 113, 133, 0.8);
+      color: #ffe4e6;
+    }
+
+    /* Плашка реакции после ответа */
+    .feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .feedback.show {
+      display: block;
+      animation: popIn 0.22s ease-out;
+    }
+
+    .feedback.ok {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .feedback.err {
+      border-color: rgba(251, 113, 133, 0.4);
+      background: rgba(244, 63, 94, 0.11);
+    }
+
+    .feedback-msg {
+      margin: 0 0 13px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Финал + VIP-билет */
+    .reveal-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .reveal-header p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .ticket-stage {
+      perspective: 900px;
+      margin-bottom: 18px;
+    }
+
+    .ticket {
+      position: relative;
+      border-radius: 24px;
+      background: linear-gradient(155deg, #21182f 0%, #12111d 55%, #241425 100%);
+      border: 1px solid rgba(245, 185, 66, 0.32);
+      box-shadow:
+        0 24px 55px -16px rgba(0, 0, 0, 0.85),
+        0 0 38px -14px rgba(245, 185, 66, 0.28);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: ticketIdleFloat 6s ease-in-out infinite;
+      will-change: transform;
+      --glare-x: 50%;
+      --glare-y: 25%;
+      --glare-opacity: 0.18;
+    }
+
+    .ticket.is-interacting {
+      animation: none;
+    }
+
+    @keyframes ticketIdleFloat {
+      0%, 100% {
+        transform: rotateX(1.5deg) rotateY(-2.2deg);
+      }
+      50% {
+        transform: rotateX(-1.8deg) rotateY(2.4deg);
+      }
+    }
+
+    .ticket-holo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: var(--glare-opacity);
+      background: radial-gradient(
+        circle 220px at var(--glare-x) var(--glare-y),
+        rgba(253, 230, 138, 0.36) 0%,
+        rgba(236, 72, 153, 0.18) 40%,
+        rgba(124, 58, 237, 0.08) 65%,
+        transparent 80%
+      );
+      mix-blend-mode: screen;
+      transition: opacity 0.25s ease;
+    }
+
+    .ticket-holo::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -65%;
+      width: 55%;
+      height: 160%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(253, 230, 138, 0.28) 45%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(236, 72, 153, 0.22) 56%,
+        transparent 100%
+      );
+      transform: translateX(-120%) skewX(-18deg);
+      animation: holoSweep 5.2s ease-in-out infinite;
+    }
+
+    @keyframes holoSweep {
+      0%, 55% {
+        transform: translateX(-120%) skewX(-18deg);
+        opacity: 0;
+      }
+      65% {
+        opacity: 1;
+      }
+      90% {
+        transform: translateX(360%) skewX(-18deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateX(360%) skewX(-18deg);
+        opacity: 0;
+      }
+    }
+
+    .ticket-top {
+      position: relative;
+      z-index: 1;
+      padding: 22px 20px;
+    }
+
+    .ticket-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ticket-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .ticket-avatar {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 1.5px solid rgba(245, 185, 66, 0.55);
+      box-shadow: 0 8px 20px -8px rgba(245, 185, 66, 0.55);
+      display: block;
+    }
+
+    .ticket-artist-wrap {
+      min-width: 0;
+    }
+
+    .ticket-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .ticket-artist {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #fde68a 55%, #fbcfe8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .t-box {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+
+    .t-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .t-box-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .t-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .t-box-inline .t-label {
+      margin-bottom: 0;
+    }
+
+    .t-val {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t-val-gold {
+      color: #fde68a;
+    }
+
+    .t-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .restart-link {
+      display: block;
+      margin: 16px auto 0;
+      background: none;
+      border: none;
+      border-radius: 10px;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 8px 14px;
+      transition: color 0.15s ease;
+    }
+
+    .restart-link:hover {
+      color: #ffffff;
+    }
+
+    @media (max-width: 350px) {
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Сценические огни -->
+  <div class="stage-lights" aria-hidden="true">
+    <div class="light light-gold"></div>
+    <div class="light light-crimson"></div>
+    <div class="light light-violet"></div>
+  </div>
+
+  <!-- Мягкие золотые искры/снежинки -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Конфетти в финале -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <main class="wrap">
+    <div class="stage">
+
+      <!-- ЭКРАН 1: ВХОДЯЩЕЕ СООБЩЕНИЕ ОТ ТАЙНОГО САНТЫ -->
+      <section id="sIntro" class="screen active visible">
+        <div class="card center">
+          <div id="uiEnvelope" class="envelope-wrap" aria-hidden="true">
+            <div class="envelope-glow"></div>
+            <div class="envelope-body">
+              <div class="envelope-card"></div>
+              <div class="envelope-flap"></div>
+              <div class="envelope-seal">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01L12 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="badge">🎅 Входящее сообщение</div>
+          <h1>Тайный Санта отправил тебе сообщение</h1>
+          <p class="lead">
+            Говорит, припас кое-что погромче обычных носков и мандаринов. Но просто так подарок не отдаст — сначала мини-проверка из 3 вопросов.
+          </p>
+          <button id="btnStart" type="button" class="btn btn-primary">Открыть сообщение</button>
+        </div>
+      </section>
+
+      <!-- ЭКРАНЫ 2–4: МИНИ-ВИКТОРИНА -->
+      <section id="sQuiz" class="screen">
+        <div class="card">
+          <div class="quiz-meta">
+            <span id="uiProgressLabel">Вопрос 1 из 3</span>
+            <span aria-hidden="true">🎸</span>
+          </div>
+          <div class="progress-track">
+            <div id="uiProgressFill" class="progress-fill"></div>
+          </div>
+
+          <div id="uiPhotoWrap" class="photo-wrap">
+            <div id="uiPhotoFrame" class="photo-frame"></div>
+          </div>
+
+          <h2 id="uiQuestion"></h2>
+          <div id="uiOptions" class="options"></div>
+
+          <div id="uiFeedback" class="feedback" aria-live="polite">
+            <p id="uiFeedbackMsg" class="feedback-msg"></p>
+            <button id="btnNextQ" type="button" class="btn btn-primary">Дальше →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 5: ПРОМЕЖУТОЧНЫЙ ИТОГ -->
+      <section id="sSummary" class="screen">
+        <div class="card center">
+          <div id="uiSumBadge" class="badge"></div>
+          <h1 id="uiSumTitle"></h1>
+          <p id="uiSumText" class="lead"></p>
+          <button id="btnToFinalQ" type="button" class="btn btn-primary">К главному вопросу →</button>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 6: ГЛАВНЫЙ ВОПРОС (4-Й) -->
+      <section id="sFinalQ" class="screen">
+        <div class="card center">
+          <div class="badge badge-pink">✨ Главный вопрос</div>
+          <h2 id="uiFinalQTitle">Хочешь сходить на концерт Евгения Колчина?</h2>
+          <p id="uiFinalQSub" class="lead">Отвечай честно, Тайный Санта всё записывает 🎄</p>
+          <div class="btn-row">
+            <button id="btnYes" type="button" class="btn btn-primary">Да, конечно!</button>
+            <button id="btnNo" type="button" class="btn btn-secondary">Нет</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 7: ФИНАЛ + VIP-БИЛЕТ -->
+      <section id="sReveal" class="screen">
+        <div class="reveal-header">
+          <h1 id="uiRevTitle"></h1>
+          <p id="uiRevText"></p>
+        </div>
+
+        <div class="ticket-stage">
+          <article id="uiTicketCard" class="ticket">
+            <div class="ticket-holo" aria-hidden="true"></div>
+
+            <div class="ticket-top">
+              <div class="ticket-badges">
+                <span class="badge" style="margin:0;">LIVE CONCERT • VIP GIFT</span>
+                <span id="uiTicketAge" class="badge badge-age">12+</span>
+              </div>
+
+              <div class="ticket-hero">
+                <img
+                  id="uiTicketAvatar"
+                  class="ticket-avatar"
+                  src="./artist.jpg"
+                  alt="Евгений Колчин"
+                  width="56"
+                  height="56"
+                />
+                <div class="ticket-artist-wrap">
+                  <div class="ticket-subtitle">Сольный концерт</div>
+                  <h2 id="uiTicketArtist" class="ticket-artist"></h2>
+                </div>
+              </div>
+
+              <div class="ticket-grid">
+                <div class="t-box">
+                  <div class="t-label">Дата</div>
+                  <div id="uiTicketDate" class="t-val"></div>
+                </div>
+                <div class="t-box">
+                  <div class="t-label">Время</div>
+                  <div id="uiTicketTime" class="t-val"></div>
+                </div>
+                <div class="t-box full">
+                  <div class="t-label">Место</div>
+                  <div id="uiTicketVenue" class="t-val"></div>
+                  <div id="uiTicketAddress" class="t-sub"></div>
+                </div>
+                <div class="t-box full t-box-inline">
+                  <span class="t-label">Категория</span>
+                  <span id="uiTicketCategory" class="t-val t-val-gold"></span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <a id="btnTelegram" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-telegram">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span>Забрать билет в Telegram</span>
+        </a>
+
+        <p class="tg-hint">
+          Откроется чат с Тайным Сантой — просто нажми «Запустить», и PDF-билет сразу прилетит туда
+        </p>
+
+        <div class="action-grid">
+          <button id="btnCalendar" type="button" class="btn btn-secondary btn-compact">
+            <span aria-hidden="true">📅</span>
+            <span>В календарь</span>
+          </button>
+          <a id="btnMap" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">
+            <span aria-hidden="true">📍</span>
+            <span>Клуб на карте</span>
+          </a>
+        </div>
+
+        <button id="btnRestart" type="button" class="restart-link">Пройти ещё раз</button>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * ЕДИНЫЙ БЛОК НАСТРОЕК ОТКРЫТКИ
+     * =========================================================================
+     */
+    const TICKET_CONFIG = {
+      // Фото артиста рядом с index.html
+      artistPhotoUrl: './artist.jpg',
+
+      // Реальный username бота из @BotFather (без @)
+      telegramBotUsername: 'santa_gift_2027_bot',
+
+      // Этот же 16-символьный код нужно указать в Script Properties (SECRET_CODE) на Этапе 3
+      telegramStartParam: 'Ko9HytrNCkqECLLr',
+
+      // Данные концерта
+      concert: {
+        artist: 'Евгений Колчин',
+        ageLimit: '12+',
+        date: '21.05.2027',
+        time: '19:00',
+        venue: 'Клуб «GLASTONBERRY»',
+        address: 'Москва, 1-я Дубровская ул., 13Ас1',
+        mapQuery: 'Клуб Glastonberry Москва 1-я Дубровская ул. 13Ас1',
+        category: 'Входной',
+        icsSummary: 'Концерт Евгения Колчина',
+        icsStart: '20270521T190000',
+        icsEnd: '20270521T220000'
+      },
+
+      // Тексты экранов
+      copy: {
+        summaryPerfectBadge: '3 из 3 • Экзамен сдан',
+        summaryPerfectTitle: '3 из 3!',
+        summaryPerfectText:
+          'Маэстро может спать спокойно — уроки вокала явно прошли не зря. А теперь самый главный вопрос…',
+        summaryOtherBadgeSuffix: 'Нужна пересдача',
+        summaryOtherTitle: 'Надо подтянуть матчасть!',
+        summaryOtherText:
+          'Похоже, пора освежить знания на практике — лучший способ это сделать, сходить на живой концерт. Кстати, раз уж об этом зашла речь…',
+        finalQuestionTitle: 'Хочешь сходить на концерт Евгения Колчина?',
+        finalQuestionSub: 'Отвечай честно, Тайный Санта всё записывает 🎄',
+        revealYesTitle: 'Тайный Санта уже всё устроил! 🎅',
+        revealYesText:
+          'Твоё желание выполнено — билет на сольный концерт 21 мая уже ждёт тебя. Готовь голос подпевать!',
+        revealNoTitle: 'Не верю!',
+        revealNoText:
+          'Нельзя просто так отказаться от концерта своего же учителя — Тайный Санта всё равно уже взял билет, деваться некуда!'
+      },
+
+      // Вопросы мини-викторины (варианты перемешиваются при каждом показе)
+      quiz: [
+        {
+          showPhoto: true,
+          question: 'Начнём с разминки. Кто на фото?',
+          options: [
+            { text: 'Евгений Колчин', isCorrect: true },
+            { text: 'Валерий Кипелов', isCorrect: false },
+            { text: 'Артур Беркут', isCorrect: false }
+          ],
+          rightMsg: 'В точку! Своего человека узнаёшь с первого взгляда.',
+          wrongMsg: 'Мимо! Но под Новый год и не так глаза разбегаются.'
+        },
+        {
+          showPhoto: false,
+          question: 'Вопрос со звёздочкой. У кого ты учился вокалу?',
+          options: [
+            { text: 'Евгений Колчин', isCorrect: true },
+            { text: 'Фредди Меркьюри', isCorrect: false },
+            { text: 'Сосед с перфоратором', isCorrect: false }
+          ],
+          rightMsg: 'Красава! Такого наставника не забудешь.',
+          wrongMsg: 'Ой, ну перестань, мы же оба знаем, кто на самом деле ставил этот голос.'
+        },
+        {
+          showPhoto: false,
+          question: 'И финальная проверка. Чей сольник гремит 21 мая 2027 в клубе Glastonberry?',
+          options: [
+            { text: 'Евгений Колчин', isCorrect: true },
+            { text: 'Металлика в полном составе', isCorrect: false },
+            { text: 'Секретный хор Дедов Морозов', isCorrect: false }
+          ],
+          rightMsg: 'Бинго! Интуиция работает безотказно.',
+          wrongMsg: 'Подсказка: правильный ответ был таким же, как в первых двух вопросах.'
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * СОСТОЯНИЕ И НАВИГАЦИЯ
+     * =========================================================================
+     */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const screens = {
+      intro: document.getElementById('sIntro'),
+      quiz: document.getElementById('sQuiz'),
+      summary: document.getElementById('sSummary'),
+      finalQ: document.getElementById('sFinalQ'),
+      reveal: document.getElementById('sReveal')
+    };
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+    let isOpening = false;
+
+    function shuffleArray(items) {
+      const copy = items.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(key) {
+      Object.entries(screens).forEach(([name, el]) => {
+        if (name === key) {
+          el.classList.add('active');
+          if (prefersReducedMotion) {
+            el.classList.add('visible');
+          } else {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                el.classList.add('visible');
+              });
+            });
+          }
+        } else {
+          el.classList.remove('visible', 'active');
+        }
+      });
+
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    }
+
+    /**
+     * Инициализация данных билета, ссылок и фото артиста
+     */
+    function initConcertData() {
+      const c = TICKET_CONFIG.concert;
+      document.getElementById('uiTicketArtist').textContent = c.artist;
+      document.getElementById('uiTicketAge').textContent = c.ageLimit;
+      document.getElementById('uiTicketDate').textContent = c.date;
+      document.getElementById('uiTicketTime').textContent = c.time;
+      document.getElementById('uiTicketVenue').textContent = c.venue;
+      document.getElementById('uiTicketAddress').textContent = c.address;
+      document.getElementById('uiTicketCategory').textContent = c.category;
+
+      document.getElementById('uiFinalQTitle').textContent = TICKET_CONFIG.copy.finalQuestionTitle;
+      document.getElementById('uiFinalQSub').textContent = TICKET_CONFIG.copy.finalQuestionSub;
+
+      // Ссылка на Telegram-бота
+      const botUser = (TICKET_CONFIG.telegramBotUsername || '').replace(/^@/, '').trim();
+      const startParam = encodeURIComponent((TICKET_CONFIG.telegramStartParam || '').trim());
+      const tgUrl = startParam
+        ? `https://t.me/${botUser}?start=${startParam}`
+        : `https://t.me/${botUser}`;
+      document.getElementById('btnTelegram').href = tgUrl;
+
+      // Ссылка на Яндекс Карты
+      const mapUrl = `https://yandex.ru/maps/?text=${encodeURIComponent(c.mapQuery)}`;
+      document.getElementById('btnMap').href = mapUrl;
+
+      renderArtistPhoto();
+      initTicketAvatar();
+    }
+
+    function initTicketAvatar() {
+      const avatar = document.getElementById('uiTicketAvatar');
+      const url = (TICKET_CONFIG.artistPhotoUrl || '').trim();
+      if (!url) {
+        avatar.style.display = 'none';
+        return;
+      }
+      avatar.src = url;
+      avatar.alt = TICKET_CONFIG.concert.artist;
+      avatar.onerror = () => {
+        avatar.style.display = 'none';
+      };
+    }
+
+    function renderArtistPhoto() {
+      const frame = document.getElementById('uiPhotoFrame');
+      const url = (TICKET_CONFIG.artistPhotoUrl || '').trim();
+
+      const fallbackHTML = `
+        <div class="photo-fallback">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="11" rx="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
+          </svg>
+          <span>Фото Евгения Колчина</span>
+        </div>
+      `;
+
+      if (!url) {
+        frame.innerHTML = fallbackHTML;
+        return;
+      }
+
+      const img = document.createElement('img');
+      img.alt = TICKET_CONFIG.concert.artist;
+      img.width = 160;
+      img.height = 160;
+      img.src = url;
+      img.onerror = () => { frame.innerHTML = fallbackHTML; };
+      frame.innerHTML = '';
+      frame.appendChild(img);
+    }
+
+    /**
+     * Генерация .ics события по RFC 5545 с VTIMEZONE Europe/Moscow
+     */
+    function buildIcsContent() {
+      const c = TICKET_CONFIG.concert;
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const dtStamp =
+        `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
+        `T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+
+      const esc = (str) =>
+        String(str)
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\r?\n/g, '\\n');
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Secret Santa//Concert Gift Card//RU',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VTIMEZONE',
+        'TZID:Europe/Moscow',
+        'BEGIN:STANDARD',
+        'DTSTART:19700101T000000',
+        'TZOFFSETFROM:+0300',
+        'TZOFFSETTO:+0300',
+        'TZNAME:MSK',
+        'END:STANDARD',
+        'END:VTIMEZONE',
+        'BEGIN:VEVENT',
+        `UID:kolchin-concert-20270521@secret-santa.local`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART;TZID=Europe/Moscow:${c.icsStart}`,
+        `DTEND;TZID=Europe/Moscow:${c.icsEnd}`,
+        `SUMMARY:${esc(c.icsSummary || `Концерт: ${c.artist}`)}`,
+        `LOCATION:${esc(`${c.venue}, ${c.address}`)}`,
+        `DESCRIPTION:${esc(`Подарок от Тайного Санты! Сольный концерт Евгения Колчина (${c.ageLimit}). Категория: ${c.category}.`)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-P1D',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${esc('Завтра концерт Евгения Колчина!')}`,
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT3H',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${esc('Через 3 часа концерт Евгения Колчина в клубе GLASTONBERRY!')}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ];
+
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function downloadCalendarEvent() {
+      const ics = buildIcsContent();
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'evgeniy-kolchin-concert.ics';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /**
+     * Мягкий 3D-наклон и голографический перелив VIP-билета
+     */
+    function initTicketTilt() {
+      if (prefersReducedMotion) return;
+      const ticket = document.getElementById('uiTicketCard');
+      if (!ticket) return;
+
+      const resetTilt = () => {
+        ticket.classList.remove('is-interacting');
+        ticket.style.transform = '';
+        ticket.style.setProperty('--glare-x', '50%');
+        ticket.style.setProperty('--glare-y', '25%');
+        ticket.style.setProperty('--glare-opacity', '0.18');
+      };
+
+      const applyTilt = (e) => {
+        const rect = ticket.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const rotateY = (px - 0.5) * 14;
+        const rotateX = (0.5 - py) * 12;
+
+        ticket.classList.add('is-interacting');
+        ticket.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        ticket.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+        ticket.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+        ticket.style.setProperty('--glare-opacity', '0.42');
+      };
+
+      ticket.addEventListener('pointerdown', applyTilt);
+      ticket.addEventListener('pointermove', applyTilt);
+      ticket.addEventListener('pointerup', resetTilt);
+      ticket.addEventListener('pointerleave', resetTilt);
+      ticket.addEventListener('pointercancel', resetTilt);
+    }
+
+    /**
+     * Отрисовка вопроса викторины
+     */
+    function renderQuestion() {
+      answered = false;
+      const q = TICKET_CONFIG.quiz[currentQ];
+      const total = TICKET_CONFIG.quiz.length;
+
+      document.getElementById('uiProgressLabel').textContent = `Вопрос ${currentQ + 1} из ${total}`;
+      document.getElementById('uiProgressFill').style.width = `${((currentQ + 1) / total) * 100}%`;
+      document.getElementById('uiQuestion').textContent = q.question;
+
+      document.getElementById('uiPhotoWrap').classList.toggle('show', Boolean(q.showPhoto));
+
+      const fb = document.getElementById('uiFeedback');
+      fb.className = 'feedback';
+
+      const list = document.getElementById('uiOptions');
+      list.innerHTML = '';
+
+      const shuffledOptions = shuffleArray(q.options);
+      shuffledOptions.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.correct = opt.isCorrect ? 'true' : 'false';
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = opt.text;
+
+        const markSpan = document.createElement('span');
+        markSpan.className = 'mark';
+        markSpan.setAttribute('aria-hidden', 'true');
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(markSpan);
+        btn.addEventListener('click', () => handleAnswer(opt, btn, q));
+        list.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(opt, btn, q) {
+      if (answered) return;
+      answered = true;
+
+      const allBtns = Array.from(document.querySelectorAll('#uiOptions .opt-btn'));
+      allBtns.forEach((b) => { b.disabled = true; });
+
+      const fb = document.getElementById('uiFeedback');
+      const fbMsg = document.getElementById('uiFeedbackMsg');
+
+      if (opt.isCorrect) {
+        score++;
+        navigator.vibrate?.(15);
+        btn.classList.add('correct');
+        btn.querySelector('.mark').textContent = '✓';
+        fb.classList.add('show', 'ok');
+        fbMsg.textContent = q.rightMsg;
+      } else {
+        navigator.vibrate?.([18, 35, 18]);
+        btn.classList.add('wrong');
+        btn.querySelector('.mark').textContent = '✕';
+        const correctBtn = allBtns.find((b) => b.dataset.correct === 'true');
+        if (correctBtn) {
+          correctBtn.classList.add('correct-hint');
+          correctBtn.querySelector('.mark').textContent = '✓';
+        }
+        fb.classList.add('show', 'err');
+        fbMsg.textContent = q.wrongMsg;
+      }
+    }
+
+    /**
+     * Экран промежуточного итога
+     */
+    function showSummary() {
+      const badge = document.getElementById('uiSumBadge');
+      const title = document.getElementById('uiSumTitle');
+      const text = document.getElementById('uiSumText');
+      const copy = TICKET_CONFIG.copy;
+
+      if (score === TICKET_CONFIG.quiz.length) {
+        badge.className = 'badge badge-emerald';
+        badge.textContent = copy.summaryPerfectBadge;
+        title.textContent = copy.summaryPerfectTitle;
+        text.textContent = copy.summaryPerfectText;
+      } else {
+        badge.className = 'badge';
+        badge.textContent = `${score} из ${TICKET_CONFIG.quiz.length} • ${copy.summaryOtherBadgeSuffix}`;
+        title.textContent = copy.summaryOtherTitle;
+        text.textContent = copy.summaryOtherText;
+      }
+
+      showScreen('summary');
+    }
+
+    /**
+     * Финальный экран с билетом и конфетти
+     */
+    function showReveal(choice) {
+      const title = document.getElementById('uiRevTitle');
+      const text = document.getElementById('uiRevText');
+      const copy = TICKET_CONFIG.copy;
+
+      if (choice === 'yes') {
+        title.textContent = copy.revealYesTitle;
+        text.textContent = copy.revealYesText;
+      } else {
+        title.textContent = copy.revealNoTitle;
+        text.textContent = copy.revealNoText;
+      }
+
+      showScreen('reveal');
+      if (!prefersReducedMotion) {
+        launchConfetti();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ФОНОВЫЕ ЗОЛОТЫЕ ИСКРЫ / СНЕЖИНКИ (CANVAS)
+     * =========================================================================
+     */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let sparks = [];
+
+    const confCanvas = document.getElementById('confettiCanvas');
+    const confCtx = confCanvas.getContext('2d');
+    let confetti = [];
+    let confRaf = null;
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      bgCanvas.width = window.innerWidth * dpr;
+      bgCanvas.height = window.innerHeight * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      confCanvas.width = window.innerWidth * dpr;
+      confCanvas.height = window.innerHeight * dpr;
+      confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initSparks() {
+      sparks = [];
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        sparks.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 1 + Math.random() * 2.1,
+          vy: 0.25 + Math.random() * 0.55,
+          vx: (Math.random() - 0.5) * 0.3,
+          alpha: 0.2 + Math.random() * 0.45,
+          gold: Math.random() > 0.35
+        });
+      }
+    }
+
+    function animateSparks() {
+      bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        s.y += s.vy;
+        s.x += s.vx;
+
+        if (s.y > window.innerHeight + 10) {
+          s.y = -10;
+          s.x = Math.random() * window.innerWidth;
+        }
+        if (s.x < -10) s.x = window.innerWidth + 10;
+        if (s.x > window.innerWidth + 10) s.x = -10;
+
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = s.gold
+          ? `rgba(245, 185, 66, ${s.alpha})`
+          : `rgba(255, 255, 255, ${s.alpha * 0.85})`;
+        bgCtx.fill();
+      }
+
+      requestAnimationFrame(animateSparks);
+    }
+
+    /**
+     * =========================================================================
+     * КОНФЕТТИ В ФИНАЛЕ (CANVAS)
+     * =========================================================================
+     */
+    function launchConfetti() {
+      const colors = ['#f5b942', '#fde68a', '#ec4899', '#e11d48', '#8b5cf6', '#ffffff'];
+      const ox = window.innerWidth / 2;
+      const oy = window.innerHeight * 0.4;
+
+      for (let i = 0; i < 95; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3.8 + Math.random() * 10.5;
+        confetti.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 5.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14,
+          alpha: 1,
+          decay: 0.0085 + Math.random() * 0.007
+        });
+      }
+
+      if (!confRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.23;
+        p.vx *= 0.985;
+        p.rot += p.vrot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0 || p.y > window.innerHeight + 35) {
+          confetti.splice(i, 1);
+          continue;
+        }
+
+        confCtx.save();
+        confCtx.globalAlpha = Math.max(0, p.alpha);
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate((p.rot * Math.PI) / 180);
+        confCtx.fillStyle = p.color;
+        confCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+        confCtx.restore();
+      }
+
+      if (confetti.length > 0) {
+        confRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confRaf = null;
+        confCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ЗАПУСК ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+     * =========================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      initConcertData();
+      initTicketTilt();
+
+      if (!prefersReducedMotion) {
+        resizeCanvases();
+        initSparks();
+        animateSparks();
+
+        window.addEventListener('resize', () => {
+          resizeCanvases();
+          initSparks();
+        });
+      }
+
+      const envelope = document.getElementById('uiEnvelope');
+      const btnStart = document.getElementById('btnStart');
+
+      btnStart.addEventListener('click', () => {
+        if (isOpening) return;
+        isOpening = true;
+        navigator.vibrate?.(25);
+
+        const openQuiz = () => {
+          currentQ = 0;
+          score = 0;
+          renderQuestion();
+          showScreen('quiz');
+          envelope.classList.remove('is-opening');
+          isOpening = false;
+        };
+
+        if (prefersReducedMotion) {
+          openQuiz();
+        } else {
+          envelope.classList.add('is-opening');
+          setTimeout(openQuiz, 360);
+        }
+      });
+
+      document.getElementById('btnNextQ').addEventListener('click', () => {
+        currentQ++;
+        if (currentQ < TICKET_CONFIG.quiz.length) {
+          renderQuestion();
+        } else {
+          showSummary();
+        }
+      });
+
+      document.getElementById('btnToFinalQ').addEventListener('click', () => showScreen('finalQ'));
+      document.getElementById('btnYes').addEventListener('click', () => showReveal('yes'));
+      document.getElementById('btnNo').addEventListener('click', () => showReveal('no'));
+      document.getElementById('btnCalendar').addEventListener('click', downloadCalendarEvent);
+
+      document.getElementById('btnRestart').addEventListener('click', () => {
+        currentQ = 0;
+        score = 0;
+        envelope.classList.remove('is-opening');
+        isOpening = false;
+        showScreen('intro');
+      });
+    });
+  </script>
+</body>
+</html>
