@@ -983,10 +983,10 @@
         </p>
 
         <div class="action-grid">
-          <button id="btnCalendar" type="button" class="btn btn-secondary btn-compact">
+          <a id="btnCalendar" href="./concert.ics" download="evgeniy-kolchin-concert.ics" class="btn btn-secondary btn-compact">
             <span aria-hidden="true">📅</span>
             <span>В календарь</span>
-          </button>
+          </a>
           <a id="btnMap" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">
             <span aria-hidden="true">📍</span>
             <span>Клуб на карте</span>
@@ -1024,10 +1024,7 @@
         venue: 'Клуб «GLASTONBERRY»',
         address: 'Москва, 1-я Дубровская ул., 13Ас1',
         mapQuery: 'Клуб Glastonberry Москва 1-я Дубровская ул. 13Ас1',
-        category: 'Входной',
-        icsSummary: 'Концерт Евгения Колчина',
-        icsStart: '20270521T190000',
-        icsEnd: '20270521T220000'
+        category: 'Входной'
       },
 
       // Тексты экранов
@@ -1214,77 +1211,6 @@
       img.onerror = () => { frame.innerHTML = fallbackHTML; };
       frame.innerHTML = '';
       frame.appendChild(img);
-    }
-
-    /**
-     * Генерация .ics события по RFC 5545 с VTIMEZONE Europe/Moscow
-     */
-    function buildIcsContent() {
-      const c = TICKET_CONFIG.concert;
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const dtStamp =
-        `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
-        `T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-
-      const esc = (str) =>
-        String(str)
-          .replace(/\\/g, '\\\\')
-          .replace(/;/g, '\\;')
-          .replace(/,/g, '\\,')
-          .replace(/\r?\n/g, '\\n');
-
-      const lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Secret Santa//Concert Gift Card//RU',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        'BEGIN:VTIMEZONE',
-        'TZID:Europe/Moscow',
-        'BEGIN:STANDARD',
-        'DTSTART:19700101T000000',
-        'TZOFFSETFROM:+0300',
-        'TZOFFSETTO:+0300',
-        'TZNAME:MSK',
-        'END:STANDARD',
-        'END:VTIMEZONE',
-        'BEGIN:VEVENT',
-        `UID:kolchin-concert-20270521@secret-santa.local`,
-        `DTSTAMP:${dtStamp}`,
-        `DTSTART;TZID=Europe/Moscow:${c.icsStart}`,
-        `DTEND;TZID=Europe/Moscow:${c.icsEnd}`,
-        `SUMMARY:${esc(c.icsSummary || `Концерт: ${c.artist}`)}`,
-        `LOCATION:${esc(`${c.venue}, ${c.address}`)}`,
-        `DESCRIPTION:${esc(`Подарок от Тайного Санты! Сольный концерт Евгения Колчина (${c.ageLimit}). Категория: ${c.category}.`)}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-P1D',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${esc('Завтра концерт Евгения Колчина!')}`,
-        'END:VALARM',
-        'BEGIN:VALARM',
-        'TRIGGER:-PT3H',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${esc('Через 3 часа концерт Евгения Колчина в клубе GLASTONBERRY!')}`,
-        'END:VALARM',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ];
-
-      return lines.join('\r\n') + '\r\n';
-    }
-
-    function downloadCalendarEvent() {
-      const ics = buildIcsContent();
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'evgeniy-kolchin-concert.ics';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     /**
@@ -1632,7 +1558,6 @@
       document.getElementById('btnToFinalQ').addEventListener('click', () => showScreen('finalQ'));
       document.getElementById('btnYes').addEventListener('click', () => showReveal('yes'));
       document.getElementById('btnNo').addEventListener('click', () => showReveal('no'));
-      document.getElementById('btnCalendar').addEventListener('click', downloadCalendarEvent);
 
       document.getElementById('btnRestart').addEventListener('click', () => {
         currentQ = 0;
